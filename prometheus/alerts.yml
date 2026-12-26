@@ -1,0 +1,30 @@
+groups:
+  - name: linux-server-alerts
+    rules:
+
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage on {{ $labels.instance }} has been above 80% for 5 minutes."
+
+      - alert: LowDiskSpace
+        expr: 100 * node_filesystem_avail_bytes{mountpoint="/",fstype="xfs"} / node_filesystem_size_bytes{mountpoint="/",fstype="xfs"} < 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space detected"
+          description: "Available disk space on {{ $labels.instance }} root filesystem is below 15%."
+
+      - alert: LowMemory
+        expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low available memory detected"
+          description: "Available memory on {{ $labels.instance }} has been below 15% for 5 minutes."
